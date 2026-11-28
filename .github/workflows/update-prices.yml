@@ -24,6 +24,8 @@ jobs:
 
       - name: Build price history
         run: node scripts/build-history.js
+        env:
+          TZ: Europe/Prague   # tank-ono.cz archive expects Prague wall-clock time
 
       - name: Commit & push if changed
         run: |

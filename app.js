@@ -174,7 +174,7 @@ function initMap() {
     bounds, fitBoundsOptions: { padding: mapPadding(40) },
     attributionControl: { compact: true },
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
-    maxZoom: 18, minZoom: 5,
+    maxZoom: 18, minZoom: 4,
   });
   map.touchZoomRotate.disableRotation();
   state.map = map;
@@ -185,9 +185,17 @@ function initMap() {
     console.warn('OpenFreeMap unavailable – falling back to OSM raster tiles');
     map.setStyle(FALLBACK_STYLE);
   };
-  const fallbackTimer = setTimeout(useFallback, 9000);
-  map.on('error', e => { if (!state.mapReady) { console.warn(e && e.error); useFallback(); } });
-  map.once('load', () => { state.mapReady = true; clearTimeout(fallbackTimer); });
+  // Fall back only if the style document itself never arrives. Tile/sprite/glyph
+  // errors and slow networks after the style has loaded keep the vector map.
+  let styleArrived = false;
+  const fallbackTimer = setTimeout(() => { if (!styleArrived) useFallback(); }, 15000);
+  map.once('styledata', () => { styleArrived = true; clearTimeout(fallbackTimer); });
+  map.on('error', e => {
+    if (styleArrived || state.mapReady || e?.sourceId || e?.tile) return;
+    console.warn('Map style failed to load', e?.error);
+    clearTimeout(fallbackTimer); useFallback();
+  });
+  map.once('load', () => { state.mapReady = true; });
 
   STATIONS.forEach(s => {
     const el = document.createElement('div');
@@ -210,8 +218,14 @@ function stationBounds(list = STATIONS) {
 // Map area not covered by UI → MapLibre padding
 function mapPadding(extra = 0) {
   const safeT = parseFloat(css('--safe-t-px')) || 0;
-  if (isDesktop()) return { top: 90 + extra, bottom: 30 + extra, left: 416 + 30 + extra, right: 70 + extra };
-  return { top: 64 + safeT + extra, bottom: state.peek + 10 + extra, left: 20 + extra, right: 20 + extra };
+  const p = isDesktop()
+    ? { top: 90 + extra, bottom: 30 + extra, left: 416 + 30 + extra, right: 70 + extra }
+    : { top: 64 + safeT + extra, bottom: state.peek + 10 + extra, left: 20 + extra, right: 20 + extra };
+  // Keep at least ~30 % of the map visible (e.g. phone in landscape)
+  const el = $('map'), w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight;
+  const fit = (a, b, size) => { const k = Math.min(1, size * 0.7 / Math.max(1, p[a] + p[b])); p[a] = Math.round(p[a] * k); p[b] = Math.round(p[b] * k); };
+  fit('top', 'bottom', h); fit('left', 'right', w);
+  return p;
 }
 
 function updatePinClasses() {
@@ -224,7 +238,7 @@ function updatePinClasses() {
 }
 
 function fitAll() {
-  clearSelection(true);
+  clearSelection();
   state.map?.fitBounds(stationBounds(), { padding: mapPadding(30), duration: 700 });
 }
 
@@ -243,12 +257,12 @@ function selectStation(id, { fly = true } = {}) {
   }
 }
 
-function clearSelection(silent) {
+function clearSelection() {
   if (!state.selectedId) return;
   state.selectedId = null;
   updatePinClasses();
   renderStationCard();
-  if (!silent) renderStationList();
+  renderStationList();
 }
 
 function navigateTo(id) {
@@ -345,11 +359,11 @@ async function loadData() {
 
   // Make the series end with the current price "today"
   if (current) {
-    const today = isoLocal(new Date());
-    const row = { date: today, ...current.prices };
+    const day = isoLocal(current.updated || new Date());
+    const row = { date: day, ...current.prices };
     const last = series[series.length - 1];
-    if (last && last.date === today) series[series.length - 1] = row;
-    else if (!last || last.date < today) series.push(row);
+    if (last && last.date === day) series[series.length - 1] = row;
+    else if (!last || last.date < day) series.push(row);
   }
 
   state.current = current;
@@ -445,8 +459,13 @@ function renderHero() {
     </button>`;
   }).join('');
 
-  const vf = state.current.validFrom;
-  $('validity').textContent = vf ? `platí od ${vf.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} ${vf.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}` : '';
+  const vf = state.current.validFrom, upd = state.current.updated;
+  const stale = upd && (Date.now() - upd.getTime()) > 30 * 3600e3;   // data job normally runs daily
+  const v = $('validity');
+  v.classList.toggle('stale', !!stale);
+  v.textContent = stale
+    ? `⚠ staré údaje z ${upd.toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric" })}`
+    : vf ? `platí od ${vf.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} ${vf.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}` : '';
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -545,9 +564,9 @@ function renderChart() {
       responsive: true, maintainAspectRatio: false, animation: { duration: 450, easing: 'easeOutCubic' },
       layout: { padding: { top: 6, right: 4 } },
       interaction: { mode: 'index', intersect: false },
-      events: ['mousemove', 'mouseout', 'touchstart', 'touchmove', 'touchend'],
+      events: ['mousemove', 'mouseout', 'touchstart', 'touchmove'],
       onHover: (e, els) => {
-        const idx = (els.length && e.type !== 'mouseout' && e.type !== 'touchend') ? els[0].index : null;
+        const idx = (els.length && e.type !== 'mouseout') ? els[0].index : null;
         setChartHeader(idx);
         if (idx == null) { chartClearActive(); }
       },
@@ -797,6 +816,9 @@ function bindUI() {
     $('compare-btn').setAttribute('aria-pressed', String(state.compare));
     renderHero(); renderFuelList(); renderChart();
   };
+  const endScrub = () => { chartClearActive(); setChartHeader(); };
+  $('chart').addEventListener('touchend', endScrub);
+  $('chart').addEventListener('touchcancel', endScrub);
   $('search').addEventListener('input', e => { state.query = e.target.value; renderStationList(); });
   $('search').addEventListener('focus', () => setExpanded(true));
 

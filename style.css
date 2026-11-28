@@ -252,8 +252,9 @@ input { font: inherit; color: inherit; }
 
 /* Hero prices */
 .prices-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-.prices-head h2 { font-size: 13px; font-weight: 700; letter-spacing: .01em; }
-.validity { font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.prices-head h2 { flex: none; font-size: 13px; font-weight: 700; letter-spacing: .01em; }
+.validity { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.validity.stale { color: var(--up); font-weight: 600; }
 .hero-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hero-card {
   position: relative; text-align: left;
