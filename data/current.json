@@ -1,1 +1,1 @@
-{"updated":"2026-12-17T21:46:03.660Z","requestedAt":"2026-12-17T22:40:00","validity":"16/12/2026 15:48:00","prices":{"natural95":"35,90","natural95premium":"36,50","natural98":"37,90","diesel":"37,50","dieselplus":"37,90","adblue":"12,90","lpg":"23,50"}}
+{"updated":"2026-12-17T21:46:03.660Z","requestedAt":"2026-12-17T22:40:00","validity":"16/12/2026 15:48:00","prices":{"natural95":"35,90","natural95premium":"36,50","natural98":"37,90","diesel":"37,50","dieselplus":"37,90","adblue":"12,90","lpg":"23,50"},"fallbackUsed":true,"fallbackReason":"fetch failed"}
