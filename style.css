@@ -2,6 +2,14 @@
    Tank ONO Finder — v3 (mobile-first)
    ═══════════════════════════════════════════════════════════ */
 
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/InterVariable.woff2') format('woff2');
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -345,6 +353,8 @@ input { font: inherit; color: inherit; }
 .fr-delta.up { color: var(--up); } .fr-delta.down { color: var(--down); } .fr-delta.flat { color: var(--text-3); }
 .footnote { font-size: 11.5px; color: var(--text-3); margin: 14px 4px 0; line-height: 1.5; }
 .footnote a { color: inherit; }
+.privacy { margin-top: 8px; }
+.privacy p { font-size: 12px; color: var(--text-3); line-height: 1.5; margin: 0 4px 8px; }
 
 /* Stations list */
 .search {

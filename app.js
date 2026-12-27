@@ -850,7 +850,6 @@ async function boot() {
   renderStationList();
   measurePeek();
   initMap();
-  locate();
 
   await loadData();
   renderHero();

@@ -31,10 +31,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
   <script>
@@ -133,6 +131,14 @@
         </label>
         <div id="station-list" class="station-list"></div>
       </div>
+
+      <section class="privacy" id="privacy" aria-labelledby="privacy-h">
+        <h3 class="section-h" id="privacy-h">Soukromí</h3>
+        <p>Poloha se zjišťuje jen po klepnutí na „Najít nejbližší stanici“ nebo na tlačítko polohy. Souřadnice zůstanou v prohlížeči a tento web je nikam neodesílá.</p>
+        <p>Volba světlého nebo tmavého režimu se ukládá jen ve vašem prohlížeči.</p>
+        <p>Mapa načítá podklady z OpenFreeMap. Pokud nejsou dostupné, použije dlaždice OpenStreetMap. Knihovny mapy a grafu se stahují z unpkg a jsDelivr. Tito poskytovatelé při načtení uvidí běžné technické údaje, například IP adresu.</p>
+        <p>Písmo je uložené na tomto webu. Analytiku nepoužíváme.</p>
+      </section>
     </div>
   </section>
 
