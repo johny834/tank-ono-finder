@@ -16,6 +16,42 @@ const STEP = 1;           // every day
 const CONCURRENCY = 5;    // parallel requests
 const DELAY_MS = 500;     // delay between batches (respectful)
 const MIN_HISTORY_RATIO = 0.8;
+const FETCH_TIMEOUT_MS = 20000;
+const RETRY_DELAYS_MS = [1000, 2500]; // 3 attempts total, only after a transient failure
+const FRESH_SUCCESS_MS = 12 * 3600e3;
+let dayRetriesEnabled = true;
+let consecutiveDayFailures = 0;
+
+function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+function isTransientStatus(status) {
+  return status === 408 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+}
+
+async function fetchWithRetry(url, options, { retry = true } = {}) {
+  const attempts = retry ? RETRY_DELAYS_MS.length + 1 : 1;
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const resp = await fetch(url, { ...options, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      if (resp.ok || !retry || !isTransientStatus(resp.status) || attempt === attempts - 1) return resp;
+      lastError = new Error(`HTTP ${resp.status}`);
+    } catch (e) {
+      lastError = e;
+      if (!retry || attempt === attempts - 1) throw e;
+    }
+    await sleep(RETRY_DELAYS_MS[attempt]);
+  }
+  throw lastError;
+}
+
+function isFreshSuccess(data) {
+  if (!data || data.fallbackUsed) return false;
+  const raw = data.lastSuccessAt || data.updated;
+  if (!raw) return false;
+  const age = Date.now() - new Date(raw).getTime();
+  return Number.isFinite(age) && age >= 0 && age < FRESH_SUCCESS_MS;
+}
 
 async function fetchDay(date) {
   const dd = String(date.getDate()).padStart(2, '0');
@@ -23,7 +59,7 @@ async function fetchDay(date) {
   const yyyy = date.getFullYear();
   const body = `txtDate=${dd}/${mm}/${yyyy}&hod=12&min=00`;
 
-  const resp = await fetch(API, {
+  const resp = await fetchWithRetry(API, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -31,7 +67,7 @@ async function fetchDay(date) {
       'Accept': 'text/html',
     },
     body,
-  });
+  }, { retry: dayRetriesEnabled });
   if (!resp.ok) return null;
   const html = await resp.text();
   return parseHTML(html, `${yyyy}-${mm}-${dd}`);
@@ -45,7 +81,7 @@ async function fetchCurrent() {
   const yyyy = now.getFullYear();
   const body = `txtDate=${dd}/${mm}/${yyyy}&hod=${now.getHours()}&min=${String(minutes).padStart(2, '0')}`;
 
-  const resp = await fetch(API, {
+  const resp = await fetchWithRetry(API, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -133,7 +169,12 @@ function parseHTML(html, isoDate) {
 }
 
 async function runBatch(dates) {
-  return Promise.all(dates.map(d => fetchDay(d).catch(() => null)));
+  const batch = await Promise.all(dates.map(d => fetchDay(d).catch(() => null)));
+  if (batch.some(Boolean)) consecutiveDayFailures = 0;
+  else consecutiveDayFailures += batch.length;
+  // A prolonged outage should not triple the whole archive scrape.
+  if (consecutiveDayFailures >= 10) dayRetriesEnabled = false;
+  return batch;
 }
 
 function readJsonIfExists(file) {
@@ -181,7 +222,7 @@ function parseCenikFuels(html) {
 }
 
 async function fetchStationFuels() {
-  const resp = await fetch(CENIK_URL, {
+  const resp = await fetchWithRetry(CENIK_URL, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (compatible; TankONOFinder/1.0)',
       'Accept': 'text/html',
@@ -271,12 +312,16 @@ async function main() {
     }
   } catch (e) {
     failed = true;
-    const kept = keepCurrentFallback(previousCurrent, e.message || 'fetch failed');
-    if (kept) {
-      fs.writeFileSync(currentFile, JSON.stringify(kept));
-      console.error('Current snapshot fetch failed, kept previous current.json as fallback.');
+    if (isFreshSuccess(previousCurrent) && previousCurrent?.prices) {
+      console.error('Current snapshot fetch failed, kept the recent successful current.json.');
     } else {
-      console.error(`Current snapshot fetch failed and no previous current.json exists: ${e.message}`);
+      const kept = keepCurrentFallback(previousCurrent, e.message || 'fetch failed');
+      if (kept) {
+        fs.writeFileSync(currentFile, JSON.stringify(kept));
+        console.error('Current snapshot fetch failed, kept previous current.json as fallback.');
+      } else {
+        console.error(`Current snapshot fetch failed and no previous current.json exists: ${e.message}`);
+      }
     }
   }
 
@@ -304,7 +349,9 @@ async function main() {
     const reason = snapshots.length === 0
       ? 'build returned no valid price points'
       : `build returned only ${snapshots.length} price points`;
-    if (isValidHistorySnapshot(previous)) {
+    if (isFreshSuccess(previous) && isValidHistorySnapshot(previous)) {
+      console.error('History fetch failed, kept the recent successful history.json.');
+    } else if (isValidHistorySnapshot(previous)) {
       output = {
         ...previous,
         lastSuccessAt: lastSuccessAt(previous),

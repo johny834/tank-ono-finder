@@ -732,7 +732,7 @@ function renderFuelList() {
       ${sparkline(f.k, css(f.c))}
       <span class="fr-right">
         <div class="fr-price">${fmtPrice(state.current.prices[f.k])}<small>Kč</small></div>
-        <div class="fr-delta ${trendCls(ch?.diff || 0)}">${deltaTxt}</div>
+        <div class="fr-delta ${missing ? 'flat' : trendCls(ch?.diff || 0)}">${deltaTxt}</div>
       </span>
     </button>`;
   }).join('');
@@ -741,7 +741,8 @@ function renderFuelList() {
   const fuelNote = state.fuelsFallback
     ? 'Nabídka paliv je z posledního ověřeného ceníku.'
     : fuelDay ? `Nabídka paliv podle ceníku z ${fuelDay}.` : 'Nabídka paliv se mezi stanicemi liší.';
-  $('data-note').innerHTML = `Cena platí tam, kde stanice palivo nabízí. ${fuelNote} ` +
+  const fetched = state.lastSuccessAt ? ` Ceny staženy ${fmtStamp(state.lastSuccessAt)}.` : '';
+  $('data-note').innerHTML = `Cena platí tam, kde stanice palivo nabízí. ${fuelNote}${fetched} ` +
     `Zdroj: <a href="https://www.tank-ono.cz/cz/index.php?page=cenik" target="_blank" rel="noopener">oficiální ceník</a>.`;
 }
 

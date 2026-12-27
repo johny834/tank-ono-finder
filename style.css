@@ -360,10 +360,18 @@ input { font: inherit; color: inherit; }
 .fr-price small { font-size: 11px; color: var(--text-3); font-weight: 600; margin-left: 2px; }
 .fr-delta { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
 .fr-delta.up { color: var(--up); } .fr-delta.down { color: var(--down); } .fr-delta.flat { color: var(--text-3); }
+.fuel-row.unavailable .fr-delta { color: var(--text-3); font-weight: 600; }
 .footnote { font-size: 11.5px; color: var(--text-3); margin: 14px 4px 0; line-height: 1.5; }
 .footnote a { color: inherit; }
-.privacy { margin-top: 8px; }
-.privacy p { font-size: 12px; color: var(--text-3); line-height: 1.5; margin: 0 4px 8px; }
+.privacy { margin: 18px 2px 4px; }
+.privacy summary {
+  cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--text);
+  padding: 8px 2px;
+}
+.privacy summary::-webkit-details-marker { display: none; }
+.privacy summary::after { content: ' ▾'; color: var(--text-3); font-weight: 600; }
+.privacy[open] summary::after { content: ' ▴'; }
+.privacy p { font-size: 12px; color: var(--text-3); line-height: 1.5; margin: 0 2px 8px; }
 
 /* Stations list */
 .search {
