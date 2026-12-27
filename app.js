@@ -498,7 +498,7 @@ function renderHero() {
         aria-label="${f.label} ${fmtPrice(p)} Kč${missing ? ', na vybrané stanici není v nabídce' : ''}, zobrazit graf">
       <div class="hero-label"><span class="dot"></span>${f.label}</div>
       <div class="hero-price">${fmtPrice(p)}<small>Kč</small></div>
-      ${missing ? '<span class="delta flat">není</span>' : delta}
+      ${missing ? '<span class="delta flat missing">nedostupné</span>' : delta}
     </button>`;
   }).join('');
 
