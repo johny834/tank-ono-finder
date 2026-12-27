@@ -2,6 +2,14 @@
    Tank ONO Finder — v3 (mobile-first)
    ═══════════════════════════════════════════════════════════ */
 
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/InterVariable.woff2') format('woff2');
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -19,6 +27,7 @@
   --accent:    #f07800;            /* ONO orange */
   --accent-2:  #ff9a2e;
   --accent-ink:#ffffff;
+  --link:      #b45309;            /* accent text on light surfaces, 4.5:1+ */
   --accent-soft: rgba(240,120,0,.12);
   --up:        #d92d2d;            /* price went up = bad */
   --up-soft:   rgba(217,45,45,.10);
@@ -55,6 +64,7 @@
     --accent:    #ff8a1f;
     --accent-2:  #ffa64d;
     --accent-ink:#1a0d00;
+    --link:      #ff8a1f;
     --accent-soft: rgba(255,138,31,.15);
     --up:        #ff6b6b;
     --up-soft:   rgba(255,107,107,.13);
@@ -82,6 +92,7 @@
   --accent:    #ff8a1f;
   --accent-2:  #ffa64d;
   --accent-ink:#1a0d00;
+  --link:      #ff8a1f;
   --accent-soft: rgba(255,138,31,.15);
   --up:        #ff6b6b;
   --up-soft:   rgba(255,107,107,.13);
@@ -152,7 +163,7 @@ input { font: inherit; color: inherit; }
 .topbar > * { pointer-events: auto; }
 .brand {
   display: inline-flex; align-items: center; gap: 9px;
-  height: 44px; padding: 0 16px 0 6px; border-radius: 999px;
+  min-height: 44px; max-width: calc(100% - 56px); padding: 6px 14px 6px 6px; border-radius: 999px;
   background: var(--glass); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6);
   box-shadow: var(--shadow-2); border: 1px solid var(--line);
 }
@@ -161,7 +172,7 @@ input { font: inherit; color: inherit; }
   background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #fff;
   box-shadow: inset 0 -2px 0 rgba(0,0,0,.12);
 }
-.brand-text { font-size: 15px; letter-spacing: -.01em; font-weight: 600; }
+.brand-text { font-size: 15px; letter-spacing: -.01em; font-weight: 600; line-height: 1.2; }
 .brand-text b { font-weight: 800; color: var(--accent); }
 
 .icon-btn {
@@ -231,6 +242,8 @@ input { font: inherit; color: inherit; }
 .st-main { flex: 1; min-width: 0; }
 .st-name { font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-sub { font-size: 12.5px; color: var(--text-2); margin-top: 2px; display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; }
+.st-fuels { font-size: 11.5px; color: var(--text-3); margin-top: 3px; line-height: 1.35; }
+.hero-card.unavailable { opacity: .86; }
 .st-sub .tag { font-weight: 700; color: var(--down); }
 .btn-nav {
   flex: none; height: 40px; padding: 0 14px; border-radius: 12px;
@@ -250,11 +263,23 @@ input { font: inherit; color: inherit; }
 }
 .st-prompt svg { color: var(--accent); }
 
+.unofficial {
+  margin: -6px 0 8px; padding: 0 2px;
+  color: var(--text-2);
+  font-size: 12px; line-height: 1.4;
+}
+.unofficial a { color: var(--link); font-weight: 700; text-decoration: none; }
+.unofficial a:hover { text-decoration: underline; }
+.data-status {
+  margin: -2px 0 8px; padding: 0 2px;
+  background: none; color: var(--text-2);
+  font-size: 12px; line-height: 1.4; font-weight: 500;
+}
+
 /* Hero prices */
 .prices-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .prices-head h2 { flex: none; font-size: 13px; font-weight: 700; letter-spacing: .01em; }
 .validity { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.validity.stale { color: var(--up); font-weight: 600; }
 .hero-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hero-card {
   position: relative; text-align: left;
@@ -272,14 +297,18 @@ input { font: inherit; color: inherit; }
 .delta {
   display: inline-flex; align-items: center; gap: 3px; margin-top: 8px;
   font-size: 11.5px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%;
 }
 .delta.up   { color: var(--up); background: var(--up-soft); }
 .delta.down { color: var(--down); background: var(--down-soft); }
 .delta.flat { color: var(--text-3); background: var(--surface-3); }
+.hero-card .delta.missing {
+  color: var(--text-2);
+  padding: 3px 6px;
+}
 .skeleton { background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
-.price-error { grid-column: 1 / -1; padding: 18px; text-align: center; border-radius: var(--r-md); background: var(--up-soft); color: var(--up); font-weight: 600; font-size: 14px; }
+.price-error { grid-column: 1 / -1; padding: 18px; text-align: center; border-radius: var(--r-md); background: var(--surface-2); color: var(--text-2); font-weight: 600; font-size: 14px; }
 
 /* Segmented control */
 .seg {
@@ -327,6 +356,7 @@ input { font: inherit; color: inherit; }
 }
 .fuel-row:first-child { border-top: 0; }
 .fuel-row:active, .fuel-row.active { background: color-mix(in srgb, var(--fc) 9%, transparent); }
+.fuel-row.unavailable { opacity: .72; }
 .fr-name { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14.5px; min-width: 0; }
 .fr-name span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fr-spark { width: 64px; height: 26px; display: block; }
@@ -335,8 +365,18 @@ input { font: inherit; color: inherit; }
 .fr-price small { font-size: 11px; color: var(--text-3); font-weight: 600; margin-left: 2px; }
 .fr-delta { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
 .fr-delta.up { color: var(--up); } .fr-delta.down { color: var(--down); } .fr-delta.flat { color: var(--text-3); }
+.fuel-row.unavailable .fr-delta { color: var(--text-3); font-weight: 600; }
 .footnote { font-size: 11.5px; color: var(--text-3); margin: 14px 4px 0; line-height: 1.5; }
 .footnote a { color: inherit; }
+.privacy { margin: 18px 2px 4px; }
+.privacy summary {
+  cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--text);
+  padding: 8px 2px;
+}
+.privacy summary::-webkit-details-marker { display: none; }
+.privacy summary::after { content: ' ▾'; color: var(--text-3); font-weight: 600; }
+.privacy[open] summary::after { content: ' ▴'; }
+.privacy p { font-size: 12px; color: var(--text-2); line-height: 1.5; margin: 0 2px 8px; }
 
 /* Stations list */
 .search {
@@ -359,7 +399,7 @@ input { font: inherit; color: inherit; }
 .srow.nearest .srow-ico { background: var(--down-soft); color: var(--down); }
 .srow-main { flex: 1; min-width: 0; }
 .srow-name { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.srow-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+.srow-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; line-height: 1.35; }
 .srow-sub b { color: var(--down); font-weight: 700; }
 .srow-dist { flex: none; font-size: 13px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .srow-chev { flex: none; color: var(--text-3); }

@@ -23,6 +23,8 @@ jobs:
           node-version: 22
 
       - name: Build price history
+        id: build
+        continue-on-error: true
         run: node scripts/build-history.js
         env:
           TZ: Europe/Prague   # tank-ono.cz archive expects Prague wall-clock time
@@ -31,7 +33,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.json data/history-last-valid.json data/current.json
+          git add data/history.json data/history-last-valid.json data/current.json data/station-fuels.json
           git diff --staged --quiet && echo "No changes" && exit 0
           git commit -m "data: update price history [$(date -u +%Y-%m-%d)]"
           git push
+
+      - name: Fail if data update failed
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "Data update failed. Last valid data was preserved and the job is marked as failed."
+          exit 1
