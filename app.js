@@ -707,7 +707,7 @@ function renderFuelList() {
   }).join('');
 
   const upd = state.dataUpdated;
-  $('data-note').innerHTML = `Cena za litr je u nabízeného paliva podle oficiálního ceníku stejná. Nabídka paliv se ale stanici od stanice liší. Změna ceny se porovnává s předchozí cenou. ` +
+  $('data-note').innerHTML = `Cena za litr je u nabízeného paliva podle oficiálního ceníku stejná. Nabídka paliv se ale stanici od stanice liší a odpovídá oficiálnímu ceníku z 27. 12. 2026. Změna ceny se porovnává s předchozí cenou. ` +
     `Zdroj: <a href="https://www.tank-ono.cz/cz/index.php?page=cenik" target="_blank" rel="noopener">oficiální ceník</a>` +
     (upd ? ` · poslední úspěšné stažení ${fmtStamp(upd)}` : '');
 }
