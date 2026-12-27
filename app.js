@@ -105,6 +105,8 @@ const state = {
   current: null,          // { prices: {k: number}, validFrom: Date|null, updated }
   series: [],             // [{ date:'YYYY-MM-DD', natural95: 35.9, ... }]
   loadError: false,
+  fallbackUsed: false,
+  lastSuccessAt: null,
   fuel: 'natural95', range: 30, compare: false,
   tab: 'trend', query: '',
   expanded: false, peek: 260,
@@ -387,7 +389,10 @@ async function loadData() {
   state.current = current;
   state.series = series;
   state.loadError = !current;
-  state.dataUpdated = current?.updated || (hist?.updated ? new Date(hist.updated) : null);
+  state.fallbackUsed = !!(cur?.fallbackUsed || hist?.fallbackUsed);
+  const successRaw = cur?.lastSuccessAt || (!cur?.fallbackUsed && cur?.updated) || hist?.lastSuccessAt || (!hist?.fallbackUsed && hist?.updated) || cur?.updated || hist?.updated;
+  state.lastSuccessAt = successRaw ? new Date(successRaw) : null;
+  state.dataUpdated = state.lastSuccessAt;
 }
 
 // Delta vs. the previous different price, and since when the current one holds
@@ -463,6 +468,7 @@ function renderHero() {
   if (state.loadError) {
     el.innerHTML = '<div class="price-error">Ceny se nepodařilo načíst. Zkuste to prosím později.</div>';
     $('validity').textContent = '';
+    renderDataStatus(false);
     return;
   }
   el.innerHTML = FUELS.filter(f => f.primary).map(f => {
@@ -481,13 +487,47 @@ function renderHero() {
     </button>`;
   }).join('');
 
-  const vf = state.current.validFrom, upd = state.current.updated;
+  const vf = state.current.validFrom, upd = state.lastSuccessAt;
   const stale = upd && (Date.now() - upd.getTime()) > 30 * 3600e3;   // data job normally runs daily
   const v = $('validity');
-  v.classList.toggle('stale', !!stale);
-  v.textContent = stale
-    ? `⚠ staré údaje z ${upd.toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric" })}`
-    : vf ? `platí od ${vf.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} ${vf.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}` : '';
+  v.classList.toggle('stale', !!stale || state.fallbackUsed);
+  v.textContent = vf ? `platí od ${vf.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} ${vf.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}` : '';
+  renderDataStatus(stale);
+}
+
+function fmtStamp(d) {
+  return `${d.toLocaleDateString('cs-CZ')} ${d.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+function renderDataStatus(stale) {
+  const el = $('data-status');
+  if (!el) return;
+  const when = state.lastSuccessAt ? fmtStamp(state.lastSuccessAt) : null;
+  if (state.loadError) {
+    el.classList.remove('hidden');
+    el.classList.add('warn');
+    el.textContent = 'Ceny se nepodařilo načíst.';
+    return;
+  }
+  if (state.fallbackUsed) {
+    el.classList.remove('hidden');
+    el.classList.add('warn');
+    el.textContent = when
+      ? `Poslední aktualizace cen se nezdařila. Zobrazujeme poslední platná data z ${when}.`
+      : 'Poslední aktualizace cen se nezdařila. Zobrazujeme poslední platná data.';
+    return;
+  }
+  if (stale) {
+    el.classList.remove('hidden');
+    el.classList.add('warn');
+    el.textContent = when
+      ? `Údaje mohou být zastaralé. Poslední úspěšné stažení: ${when}.`
+      : 'Údaje mohou být zastaralé.';
+    return;
+  }
+  el.classList.toggle('hidden', !when);
+  el.classList.remove('warn');
+  el.textContent = when ? `Poslední úspěšné stažení cen: ${when}.` : '';
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -669,7 +709,7 @@ function renderFuelList() {
   const upd = state.dataUpdated;
   $('data-note').innerHTML = `Cena za litr je u nabízeného paliva podle oficiálního ceníku stejná. Nabídka paliv se ale stanici od stanice liší. Změna ceny se porovnává s předchozí cenou. ` +
     `Zdroj: <a href="https://www.tank-ono.cz/cz/index.php?page=cenik" target="_blank" rel="noopener">oficiální ceník</a>` +
-    (upd ? ` · aktualizováno ${upd.toLocaleDateString('cs-CZ')} ${upd.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}` : '');
+    (upd ? ` · poslední úspěšné stažení ${fmtStamp(upd)}` : '');
 }
 
 function selectFuel(k, { scroll = false } = {}) {

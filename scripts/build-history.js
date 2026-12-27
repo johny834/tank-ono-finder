@@ -9,11 +9,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const API = 'https://tank-ono.cz/cz/index.php?page=archiv';
+const API = process.env.PRICE_ARCHIVE_URL || 'https://tank-ono.cz/cz/index.php?page=archiv';
 const DAYS = 180;
 const STEP = 1;           // every day
 const CONCURRENCY = 5;    // parallel requests
 const DELAY_MS = 500;     // delay between batches (respectful)
+const MIN_HISTORY_RATIO = 0.8;
 
 async function fetchDay(date) {
   const dd = String(date.getDate()).padStart(2, '0');
@@ -57,8 +58,10 @@ async function fetchCurrent() {
   const parsed = parseHTML(html, `${yyyy}-${mm}-${dd}`);
   if (!parsed) return null;
 
+  const fetchedAt = new Date().toISOString();
   return {
-    updated: new Date().toISOString(),
+    updated: fetchedAt,
+    lastSuccessAt: fetchedAt,
     requestedAt: `${yyyy}-${mm}-${dd}T${String(now.getHours()).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`,
     validity: [parsed.vf, parsed.vt].filter(Boolean).join(' – '),
     prices: {
@@ -141,6 +144,21 @@ function isValidHistorySnapshot(data) {
   return !!(data && Array.isArray(data.prices) && data.prices.length > 0);
 }
 
+function lastSuccessAt(data) {
+  return data?.lastSuccessAt || data?.updated || null;
+}
+
+function keepCurrentFallback(previousCurrent, reason) {
+  if (!previousCurrent?.prices) return false;
+  const kept = {
+    ...previousCurrent,
+    lastSuccessAt: lastSuccessAt(previousCurrent),
+    fallbackUsed: true,
+    fallbackReason: reason,
+  };
+  return kept;
+}
+
 async function main() {
   const now = new Date();
   const allDates = [];
@@ -167,7 +185,7 @@ async function main() {
   const snapshots = results.sort((a, b) => a.d.localeCompare(b.d));
   console.log(`Using ${snapshots.length} daily snapshots.`);
 
-  const outDir = path.join(__dirname, '..', 'data');
+  const outDir = process.env.PRICE_DATA_DIR || path.join(__dirname, '..', 'data');
   if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
 
   const outFile = path.join(outDir, 'history.json');
@@ -176,6 +194,8 @@ async function main() {
   const previous = readJsonIfExists(outFile);
   const lastValid = readJsonIfExists(fallbackFile);
   const previousCurrent = readJsonIfExists(currentFile);
+
+  let failed = false;
 
   try {
     const current = await fetchCurrent();
@@ -186,22 +206,27 @@ async function main() {
       throw new Error('current snapshot missing price data');
     }
   } catch (e) {
-    if (previousCurrent?.prices) {
-      fs.writeFileSync(currentFile, JSON.stringify({
-        ...previousCurrent,
-        fallbackUsed: true,
-        fallbackReason: e.message,
-      }));
-      console.log('Current snapshot fetch failed, kept previous current.json as fallback.');
+    failed = true;
+    const kept = keepCurrentFallback(previousCurrent, e.message || 'fetch failed');
+    if (kept) {
+      fs.writeFileSync(currentFile, JSON.stringify(kept));
+      console.error('Current snapshot fetch failed, kept previous current.json as fallback.');
     } else {
-      console.warn(`Current snapshot fetch failed and no previous current.json exists: ${e.message}`);
+      console.error(`Current snapshot fetch failed and no previous current.json exists: ${e.message}`);
     }
   }
 
+  const previousCount = isValidHistorySnapshot(previous) ? previous.prices.length
+    : isValidHistorySnapshot(lastValid) ? lastValid.prices.length
+    : 0;
+  const historyComplete = snapshots.length > 0 && (previousCount === 0 || snapshots.length >= Math.ceil(previousCount * MIN_HISTORY_RATIO));
+
   let output;
-  if (snapshots.length > 0) {
+  if (historyComplete) {
+    const fetchedAt = new Date().toISOString();
     output = {
-      updated: new Date().toISOString(),
+      updated: fetchedAt,
+      lastSuccessAt: fetchedAt,
       days: DAYS,
       count: snapshots.length,
       prices: snapshots,
@@ -210,34 +235,38 @@ async function main() {
     fs.writeFileSync(fallbackFile, JSON.stringify(output));
     console.log(`Written fresh history to ${outFile} (${(fs.statSync(outFile).size / 1024).toFixed(1)} KB)`);
     console.log(`Updated fallback snapshot ${fallbackFile}`);
-    return;
+  } else {
+    failed = true;
+    const reason = snapshots.length === 0
+      ? 'build returned no valid price points'
+      : `build returned only ${snapshots.length} price points`;
+    if (isValidHistorySnapshot(previous)) {
+      output = {
+        ...previous,
+        lastSuccessAt: lastSuccessAt(previous),
+        fallbackUsed: 'history.json',
+        fallbackReason: reason,
+      };
+      fs.writeFileSync(outFile, JSON.stringify(output));
+      console.error('History fetch failed, kept existing history.json as fallback.');
+    } else if (isValidHistorySnapshot(lastValid)) {
+      output = {
+        ...lastValid,
+        lastSuccessAt: lastSuccessAt(lastValid),
+        fallbackUsed: 'history-last-valid.json',
+        fallbackReason: reason,
+      };
+      fs.writeFileSync(outFile, JSON.stringify(output));
+      console.error('History fetch failed, restored last valid snapshot to history.json.');
+    } else {
+      throw new Error('No valid fresh history and no valid fallback snapshot available.');
+    }
   }
 
-  if (isValidHistorySnapshot(previous)) {
-    output = {
-      ...previous,
-      updated: previous.updated || new Date().toISOString(),
-      fallbackUsed: 'history.json',
-      fallbackReason: 'build returned no valid price points',
-    };
-    fs.writeFileSync(outFile, JSON.stringify(output));
-    console.log('No valid fresh data, kept existing history.json as fallback.');
-    return;
+  if (failed) {
+    console.error('Price update failed. Last valid data was preserved.');
+    process.exit(1);
   }
-
-  if (isValidHistorySnapshot(lastValid)) {
-    output = {
-      ...lastValid,
-      updated: lastValid.updated || new Date().toISOString(),
-      fallbackUsed: 'history-last-valid.json',
-      fallbackReason: 'build returned no valid price points',
-    };
-    fs.writeFileSync(outFile, JSON.stringify(output));
-    console.log('No valid fresh data, restored last valid snapshot to history.json.');
-    return;
-  }
-
-  throw new Error('No valid fresh history and no valid fallback snapshot available.');
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

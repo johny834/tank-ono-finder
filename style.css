@@ -267,6 +267,12 @@ input { font: inherit; color: inherit; }
 }
 .unofficial a { color: var(--accent); font-weight: 700; text-decoration: none; }
 .unofficial a:hover { text-decoration: underline; }
+.data-status {
+  margin: -4px 0 12px; padding: 8px 10px; border-radius: 12px;
+  background: var(--surface-2); color: var(--text-2);
+  font-size: 12px; line-height: 1.45;
+}
+.data-status.warn { background: var(--up-soft); color: var(--up); font-weight: 600; }
 
 /* Hero prices */
 .prices-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
