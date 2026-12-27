@@ -376,17 +376,20 @@ async function main() {
 
   try {
     const fuels = await fetchStationFuels();
-    fs.writeFileSync(fuelsFile, JSON.stringify(fuels));
+    fs.writeFileSync(fuelsFile, JSON.stringify(fuels) + '\n');
     console.log(`Written station fuels to ${fuelsFile}`);
   } catch (e) {
-    if (previousFuels?.stations) {
+    failed = true;
+    if (isFreshSuccess(previousFuels) && previousFuels?.stations) {
+      console.error('Station fuel fetch failed, kept the recent successful station-fuels.json.');
+    } else if (previousFuels?.stations) {
       fs.writeFileSync(fuelsFile, JSON.stringify({
         ...previousFuels,
         lastSuccessAt: lastSuccessAt(previousFuels),
         fallbackUsed: true,
         fallbackReason: e.message || 'cenik fetch failed',
-      }));
-      console.error('Station fuel fetch failed, kept previous station-fuels.json.');
+      }) + '\n');
+      console.error('Station fuel fetch failed, kept previous station-fuels.json as fallback.');
     } else {
       console.error(`Station fuel fetch failed and no previous station-fuels.json exists: ${e.message}`);
     }

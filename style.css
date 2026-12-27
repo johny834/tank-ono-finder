@@ -27,6 +27,7 @@
   --accent:    #f07800;            /* ONO orange */
   --accent-2:  #ff9a2e;
   --accent-ink:#ffffff;
+  --link:      #b45309;            /* accent text on light surfaces, 4.5:1+ */
   --accent-soft: rgba(240,120,0,.12);
   --up:        #d92d2d;            /* price went up = bad */
   --up-soft:   rgba(217,45,45,.10);
@@ -63,6 +64,7 @@
     --accent:    #ff8a1f;
     --accent-2:  #ffa64d;
     --accent-ink:#1a0d00;
+    --link:      #ff8a1f;
     --accent-soft: rgba(255,138,31,.15);
     --up:        #ff6b6b;
     --up-soft:   rgba(255,107,107,.13);
@@ -90,6 +92,7 @@
   --accent:    #ff8a1f;
   --accent-2:  #ffa64d;
   --accent-ink:#1a0d00;
+  --link:      #ff8a1f;
   --accent-soft: rgba(255,138,31,.15);
   --up:        #ff6b6b;
   --up-soft:   rgba(255,107,107,.13);
@@ -265,11 +268,11 @@ input { font: inherit; color: inherit; }
   color: var(--text-2);
   font-size: 12px; line-height: 1.4;
 }
-.unofficial a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.unofficial a { color: var(--link); font-weight: 700; text-decoration: none; }
 .unofficial a:hover { text-decoration: underline; }
 .data-status {
   margin: -2px 0 8px; padding: 0 2px;
-  background: none; color: var(--text-3);
+  background: none; color: var(--text-2);
   font-size: 12px; line-height: 1.4; font-weight: 500;
 }
 
@@ -294,7 +297,7 @@ input { font: inherit; color: inherit; }
 .delta {
   display: inline-flex; align-items: center; gap: 3px; margin-top: 8px;
   font-size: 11.5px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%;
 }
 .delta.up   { color: var(--up); background: var(--up-soft); }
 .delta.down { color: var(--down); background: var(--down-soft); }
@@ -369,7 +372,7 @@ input { font: inherit; color: inherit; }
 .privacy summary::-webkit-details-marker { display: none; }
 .privacy summary::after { content: ' ▾'; color: var(--text-3); font-weight: 600; }
 .privacy[open] summary::after { content: ' ▴'; }
-.privacy p { font-size: 12px; color: var(--text-3); line-height: 1.5; margin: 0 2px 8px; }
+.privacy p { font-size: 12px; color: var(--text-2); line-height: 1.5; margin: 0 2px 8px; }
 
 /* Stations list */
 .search {

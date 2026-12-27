@@ -38,8 +38,8 @@ jobs:
           git commit -m "data: update price history [$(date -u +%Y-%m-%d)]"
           git push
 
-      - name: Fail if price update failed
+      - name: Fail if data update failed
         if: steps.build.outcome == 'failure'
         run: |
-          echo "Price update failed. Last valid data was preserved and the job is marked as failed."
+          echo "Data update failed. Last valid data was preserved and the job is marked as failed."
           exit 1

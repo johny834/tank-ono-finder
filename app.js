@@ -105,11 +105,8 @@ const state = {
   current: null,          // { prices: {k: number}, validFrom: Date|null, updated }
   series: [],             // [{ date:'YYYY-MM-DD', natural95: 35.9, ... }]
   loadError: false,
-  currentFallback: false,
-  historyFallback: false,
   fuelsFallback: false,
   lastSuccessAt: null,
-  historySuccessAt: null,
   fuelsUpdated: null,
   fuel: 'natural95', range: 30, compare: false,
   tab: 'trend', query: '',
@@ -407,12 +404,8 @@ async function loadData() {
   state.current = current;
   state.series = series;
   state.loadError = !current;
-  // Missing files count as a partial failure: prices may still come from history.
-  state.currentFallback = !cur?.prices || !!cur.fallbackUsed;
-  state.historyFallback = !hist?.prices?.length || !!hist.fallbackUsed;
   state.fuelsFallback = !stationFuels?.stations || !!stationFuels.fallbackUsed;
   state.lastSuccessAt = successTime(cur) || (current?.updated ?? null);
-  state.historySuccessAt = successTime(hist);
   state.fuelsUpdated = stationFuels?.lastSuccessAt || stationFuels?.updated || null;
   state.dataUpdated = state.lastSuccessAt;
 }
@@ -505,7 +498,7 @@ function renderHero() {
         aria-label="${f.label} ${fmtPrice(p)} Kč${missing ? ', na vybrané stanici není v nabídce' : ''}, zobrazit graf">
       <div class="hero-label"><span class="dot"></span>${f.label}</div>
       <div class="hero-price">${fmtPrice(p)}<small>Kč</small></div>
-      ${missing ? '<span class="delta flat">na stanici není</span>' : delta}
+      ${missing ? '<span class="delta flat">není</span>' : delta}
     </button>`;
   }).join('');
 
@@ -524,8 +517,8 @@ function renderDataStatus() {
   if (!el) return;
   const when = state.lastSuccessAt ? fmtStamp(state.lastSuccessAt) : null;
   if (state.loadError) {
-    el.classList.remove('hidden');
-    el.textContent = 'Ceny se nepodařilo načíst.';
+    el.classList.add('hidden');
+    el.textContent = '';
     return;
   }
   el.classList.toggle('hidden', !when);
