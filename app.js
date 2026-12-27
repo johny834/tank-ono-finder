@@ -490,7 +490,7 @@ function renderHero() {
   if (state.loadError) {
     el.innerHTML = '<div class="price-error">Ceny se nepodařilo načíst. Zkuste to prosím později.</div>';
     $('validity').textContent = '';
-    renderDataStatus(false);
+    renderDataStatus();
     return;
   }
   el.innerHTML = FUELS.filter(f => f.primary).map(f => {
@@ -509,56 +509,27 @@ function renderHero() {
     </button>`;
   }).join('');
 
-  const vf = state.current.validFrom, upd = state.lastSuccessAt;
-  const stale = upd && (Date.now() - upd.getTime()) > 30 * 3600e3;   // data job normally runs daily
+  const vf = state.current.validFrom;
   const v = $('validity');
-  v.classList.toggle('stale', !!stale || state.currentFallback);
   v.textContent = vf ? `platí od ${vf.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} ${vf.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}` : '';
-  renderDataStatus(stale);
+  renderDataStatus();
 }
 
 function fmtStamp(d) {
   return `${d.toLocaleDateString('cs-CZ')} ${d.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
-function renderDataStatus(stale) {
+function renderDataStatus() {
   const el = $('data-status');
   if (!el) return;
   const when = state.lastSuccessAt ? fmtStamp(state.lastSuccessAt) : null;
   if (state.loadError) {
     el.classList.remove('hidden');
-    el.classList.add('warn');
     el.textContent = 'Ceny se nepodařilo načíst.';
     return;
   }
-  const historyWhen = state.historySuccessAt ? fmtStamp(state.historySuccessAt) : null;
-  if (state.currentFallback && state.historyFallback) {
-    el.classList.remove('hidden');
-    el.classList.add('warn');
-    el.textContent = when ? `Ceny se nepodařilo obnovit. Zobrazena jsou data z ${when}.` : 'Ceny se nepodařilo obnovit.';
-    return;
-  }
-  if (state.currentFallback) {
-    el.classList.remove('hidden');
-    el.classList.add('warn');
-    el.textContent = when ? `Aktuální ceny se nepodařilo obnovit. Zobrazeny jsou ceny z ${when}.` : 'Aktuální ceny se nepodařilo obnovit.';
-    return;
-  }
-  if (state.historyFallback) {
-    el.classList.remove('hidden');
-    el.classList.add('warn');
-    el.textContent = historyWhen ? `Graf se nepodařilo obnovit. Zobrazena je historie z ${historyWhen}.` : 'Historii cen se nepodařilo načíst.';
-    return;
-  }
-  if (stale) {
-    el.classList.remove('hidden');
-    el.classList.add('warn');
-    el.textContent = when ? `Ceny mohou být zastaralé. Staženo ${when}.` : 'Ceny mohou být zastaralé.';
-    return;
-  }
-  el.classList.add('hidden');
-  el.classList.remove('warn');
-  el.textContent = '';
+  el.classList.toggle('hidden', !when);
+  el.textContent = when ? `Naposledy aktualizováno ${when}` : '';
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -741,8 +712,7 @@ function renderFuelList() {
   const fuelNote = state.fuelsFallback
     ? 'Nabídka paliv je z posledního ověřeného ceníku.'
     : fuelDay ? `Nabídka paliv podle ceníku z ${fuelDay}.` : 'Nabídka paliv se mezi stanicemi liší.';
-  const fetched = state.lastSuccessAt ? ` Ceny staženy ${fmtStamp(state.lastSuccessAt)}.` : '';
-  $('data-note').innerHTML = `Cena platí tam, kde stanice palivo nabízí. ${fuelNote}${fetched} ` +
+  $('data-note').innerHTML = `Cena platí tam, kde stanice palivo nabízí. ${fuelNote} ` +
     `Zdroj: <a href="https://www.tank-ono.cz/cz/index.php?page=cenik" target="_blank" rel="noopener">oficiální ceník</a>.`;
 }
 
