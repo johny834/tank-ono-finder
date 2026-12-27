@@ -1,7 +1,7 @@
 {
-  "name": "Neoficiální přehled cen Tank ONO",
-  "short_name": "Ceny ONO",
-  "description": "Neoficiální přehled cen Tank ONO, vývoje cen a čerpacích stanic. Tento web neprovozuje Tank ONO.",
+  "name": "Najdi Oníčko",
+  "short_name": "Najdi Oníčko",
+  "description": "Najdi Oníčko je neoficiální přehled cen a stanic Tank ONO. Tento web neprovozuje Tank ONO.",
   "icons": [
     {
       "src": "android-chrome-192x192.png",
