@@ -105,8 +105,12 @@ const state = {
   current: null,          // { prices: {k: number}, validFrom: Date|null, updated }
   series: [],             // [{ date:'YYYY-MM-DD', natural95: 35.9, ... }]
   loadError: false,
-  fallbackUsed: false,
+  currentFallback: false,
+  historyFallback: false,
+  fuelsFallback: false,
   lastSuccessAt: null,
+  historySuccessAt: null,
+  fuelsUpdated: null,
   fuel: 'natural95', range: 30, compare: false,
   tab: 'trend', query: '',
   expanded: false, peek: 260,
@@ -261,12 +265,17 @@ function fitAll() {
 /* ═══════════════════════════════════════════════════════════
    SELECTION
    ═══════════════════════════════════════════════════════════ */
-function selectStation(id, { fly = true } = {}) {
-  state.selectedId = id;
+function renderStationViews() {
   updatePinClasses();
   renderStationCard();
   renderStationList();
   renderHero();
+  renderFuelList();
+}
+
+function selectStation(id, { fly = true } = {}) {
+  state.selectedId = id;
+  renderStationViews();
   if (!isDesktop()) setExpanded(false);
   const s = stationById(id);
   if (fly && state.map) {
@@ -277,10 +286,7 @@ function selectStation(id, { fly = true } = {}) {
 function clearSelection() {
   if (!state.selectedId) return;
   state.selectedId = null;
-  updatePinClasses();
-  renderStationCard();
-  renderStationList();
-  renderHero();
+  renderStationViews();
 }
 
 function navigateTo(id) {
@@ -321,11 +327,7 @@ function onGeoOk(pos, userAction) {
     } else state.userMarker.setLngLat([state.user.lng, state.user.lat]);
   }
 
-  updatePinClasses();
-  renderStationCard();
-  renderStationList();
-  renderHero();
-  renderFuelList();
+  renderStationViews();
 
   // Frame user + nearest station
   if (state.map && best && (userAction || !state.selectedId)) {
@@ -352,11 +354,27 @@ async function getJson(url) {
   return r.json();
 }
 
+function applyStationFuels(data) {
+  const rows = data?.stations;
+  if (!rows || typeof rows !== 'object') return;
+  for (const s of STATIONS) {
+    const fuels = rows[s.id] || rows[String(s.id)];
+    if (Array.isArray(fuels)) s.fuels = fuels.filter(k => FUEL_BY_SHORT[k]);
+  }
+}
+
+function successTime(data) {
+  const raw = data?.lastSuccessAt || (!data?.fallbackUsed && data?.updated) || data?.updated;
+  return raw ? new Date(raw) : null;
+}
+
 async function loadData() {
-  const [cur, hist] = await Promise.all([
+  const [cur, hist, stationFuels] = await Promise.all([
     getJson('data/current.json').catch(e => (console.warn(e), null)),
     getJson('data/history.json').catch(e => (console.warn(e), null)),
+    getJson('data/station-fuels.json').catch(e => (console.warn(e), null)),
   ]);
+  applyStationFuels(stationFuels);
 
   const series = (hist?.prices || []).map(p => {
     const row = { date: p.d };
@@ -389,9 +407,13 @@ async function loadData() {
   state.current = current;
   state.series = series;
   state.loadError = !current;
-  state.fallbackUsed = !!(cur?.fallbackUsed || hist?.fallbackUsed);
-  const successRaw = cur?.lastSuccessAt || (!cur?.fallbackUsed && cur?.updated) || hist?.lastSuccessAt || (!hist?.fallbackUsed && hist?.updated) || cur?.updated || hist?.updated;
-  state.lastSuccessAt = successRaw ? new Date(successRaw) : null;
+  // Missing files count as a partial failure: prices may still come from history.
+  state.currentFallback = !cur?.prices || !!cur.fallbackUsed;
+  state.historyFallback = !hist?.prices?.length || !!hist.fallbackUsed;
+  state.fuelsFallback = !stationFuels?.stations || !!stationFuels.fallbackUsed;
+  state.lastSuccessAt = successTime(cur) || (current?.updated ?? null);
+  state.historySuccessAt = successTime(hist);
+  state.fuelsUpdated = stationFuels?.lastSuccessAt || stationFuels?.updated || null;
   state.dataUpdated = state.lastSuccessAt;
 }
 
@@ -490,7 +512,7 @@ function renderHero() {
   const vf = state.current.validFrom, upd = state.lastSuccessAt;
   const stale = upd && (Date.now() - upd.getTime()) > 30 * 3600e3;   // data job normally runs daily
   const v = $('validity');
-  v.classList.toggle('stale', !!stale || state.fallbackUsed);
+  v.classList.toggle('stale', !!stale || state.currentFallback);
   v.textContent = vf ? `platí od ${vf.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} ${vf.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}` : '';
   renderDataStatus(stale);
 }
@@ -509,25 +531,34 @@ function renderDataStatus(stale) {
     el.textContent = 'Ceny se nepodařilo načíst.';
     return;
   }
-  if (state.fallbackUsed) {
+  const historyWhen = state.historySuccessAt ? fmtStamp(state.historySuccessAt) : null;
+  if (state.currentFallback && state.historyFallback) {
     el.classList.remove('hidden');
     el.classList.add('warn');
-    el.textContent = when
-      ? `Poslední aktualizace cen se nezdařila. Zobrazujeme poslední platná data z ${when}.`
-      : 'Poslední aktualizace cen se nezdařila. Zobrazujeme poslední platná data.';
+    el.textContent = when ? `Ceny se nepodařilo obnovit. Zobrazena jsou data z ${when}.` : 'Ceny se nepodařilo obnovit.';
+    return;
+  }
+  if (state.currentFallback) {
+    el.classList.remove('hidden');
+    el.classList.add('warn');
+    el.textContent = when ? `Aktuální ceny se nepodařilo obnovit. Zobrazeny jsou ceny z ${when}.` : 'Aktuální ceny se nepodařilo obnovit.';
+    return;
+  }
+  if (state.historyFallback) {
+    el.classList.remove('hidden');
+    el.classList.add('warn');
+    el.textContent = historyWhen ? `Graf se nepodařilo obnovit. Zobrazena je historie z ${historyWhen}.` : 'Historii cen se nepodařilo načíst.';
     return;
   }
   if (stale) {
     el.classList.remove('hidden');
     el.classList.add('warn');
-    el.textContent = when
-      ? `Údaje mohou být zastaralé. Poslední úspěšné stažení: ${when}.`
-      : 'Údaje mohou být zastaralé.';
+    el.textContent = when ? `Ceny mohou být zastaralé. Staženo ${when}.` : 'Ceny mohou být zastaralé.';
     return;
   }
-  el.classList.toggle('hidden', !when);
+  el.classList.add('hidden');
   el.classList.remove('warn');
-  el.textContent = when ? `Poslední úspěšné stažení cen: ${when}.` : '';
+  el.textContent = '';
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -706,10 +737,12 @@ function renderFuelList() {
     </button>`;
   }).join('');
 
-  const upd = state.dataUpdated;
-  $('data-note').innerHTML = `Cena za litr je u nabízeného paliva podle oficiálního ceníku stejná. Nabídka paliv se ale stanici od stanice liší a odpovídá oficiálnímu ceníku z 27. 12. 2026. Změna ceny se porovnává s předchozí cenou. ` +
-    `Zdroj: <a href="https://www.tank-ono.cz/cz/index.php?page=cenik" target="_blank" rel="noopener">oficiální ceník</a>` +
-    (upd ? ` · poslední úspěšné stažení ${fmtStamp(upd)}` : '');
+  const fuelDay = state.fuelsUpdated ? new Date(state.fuelsUpdated).toLocaleDateString('cs-CZ') : null;
+  const fuelNote = state.fuelsFallback
+    ? 'Nabídka paliv je z posledního ověřeného ceníku.'
+    : fuelDay ? `Nabídka paliv podle ceníku z ${fuelDay}.` : 'Nabídka paliv se mezi stanicemi liší.';
+  $('data-note').innerHTML = `Cena platí tam, kde stanice palivo nabízí. ${fuelNote} ` +
+    `Zdroj: <a href="https://www.tank-ono.cz/cz/index.php?page=cenik" target="_blank" rel="noopener">oficiální ceník</a>.`;
 }
 
 function selectFuel(k, { scroll = false } = {}) {
@@ -918,9 +951,12 @@ async function boot() {
   initMap();
 
   await loadData();
+  renderStationCard();
+  renderStationList();
   renderHero();
   renderFuelList();
   renderChart();
+  measurePeek();
 }
 
 document.addEventListener('DOMContentLoaded', boot);

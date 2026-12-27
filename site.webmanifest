@@ -1,7 +1,7 @@
 {
-  "name": "Ceny a stanice",
-  "short_name": "Ceny",
-  "description": "Neoficiální přehled cen paliv a čerpacích stanic. Tento web neprovozuje Tank ONO.",
+  "name": "Neoficiální přehled cen Tank ONO",
+  "short_name": "Ceny ONO",
+  "description": "Neoficiální přehled cen Tank ONO, vývoje cen a čerpacích stanic. Tento web neprovozuje Tank ONO.",
   "icons": [
     {
       "src": "android-chrome-192x192.png",

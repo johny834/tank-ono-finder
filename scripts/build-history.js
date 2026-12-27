@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const API = process.env.PRICE_ARCHIVE_URL || 'https://tank-ono.cz/cz/index.php?page=archiv';
+const CENIK_URL = process.env.PRICE_CENIK_URL || 'https://www.tank-ono.cz/cz/index.php?page=cenik';
 const DAYS = 180;
 const STEP = 1;           // every day
 const CONCURRENCY = 5;    // parallel requests
@@ -148,6 +149,67 @@ function lastSuccessAt(data) {
   return data?.lastSuccessAt || data?.updated || null;
 }
 
+function normName(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function parseCenikFuels(html) {
+  const clean = html.replace(/<!--[\s\S]*?-->/g, '');
+  const tables = [...clean.matchAll(/<table[^>]*class="cenik"[^>]*>([\s\S]*?)<\/table>/gi)];
+  const table = tables.find(t => /\(CZK\)/i.test(t[1]));
+  if (!table) return null;
+
+  const headerImgs = [...table[1].matchAll(/<th[^>]*>[\s\S]*?<img[^>]*src="([^"]+)"/gi)].map(m => m[1]);
+  const fuelImgs = headerImgs.filter(src => !/ono_logo_cenik/i.test(src));
+  const expected = ['n95_c.gif', 'n95p_c.gif', 'n98_c.gif', 'd_c.gif', 'd_plus.gif', 'ab_c.gif', 'lpg_c.gif'];
+  if (fuelImgs.some(src => /n91_c\.gif|e85_c\.gif/i.test(src))) return null;
+  if (expected.some((name, i) => !fuelImgs[i] || !fuelImgs[i].includes(name))) return null;
+
+  const keys = ['n95', 'n95p', 'n98', 'die', 'diep', 'adb', 'lpg'];
+  const stations = [];
+  for (const row of table[1].match(/<tr[^>]*>([\s\S]*?)<\/tr>/gi) || []) {
+    const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(m => m[1].replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, '').trim());
+    if (cells.length < 8 || !/^ČS\b/.test(cells[0])) continue;
+    const fuels = [];
+    keys.forEach((key, i) => {
+      const value = cells[i + 1].replace(/\s+/g, '');
+      if (value && value !== '---' && value !== '-' && value !== '–') fuels.push(key);
+    });
+    stations.push({ name: cells[0].replace(/\s+/g, ' ').trim(), fuels });
+  }
+  return stations.length ? stations : null;
+}
+
+async function fetchStationFuels() {
+  const resp = await fetch(CENIK_URL, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; TankONOFinder/1.0)',
+      'Accept': 'text/html',
+    },
+  });
+  if (!resp.ok) throw new Error(`cenik HTTP ${resp.status}`);
+  const parsed = parseCenikFuels(await resp.text());
+  if (!parsed) throw new Error('cenik missing station fuels');
+
+  const catalog = readJsonIfExists(path.join(__dirname, '..', 'stations.json'));
+  if (!Array.isArray(catalog) || !catalog.length) throw new Error('stations.json missing');
+  const byName = new Map(parsed.map(row => [normName(row.name), row.fuels]));
+  const stations = {};
+  for (const station of catalog) {
+    const fuels = byName.get(normName(station.name));
+    if (!fuels) throw new Error(`cenik missing station ${station.name}`);
+    stations[station.id] = fuels;
+  }
+  if (Object.keys(stations).length !== catalog.length) throw new Error('cenik station count mismatch');
+  const fetchedAt = new Date().toISOString();
+  return {
+    updated: fetchedAt,
+    lastSuccessAt: fetchedAt,
+    source: CENIK_URL,
+    stations,
+  };
+}
+
 function keepCurrentFallback(previousCurrent, reason) {
   if (!previousCurrent?.prices) return false;
   const kept = {
@@ -191,9 +253,11 @@ async function main() {
   const outFile = path.join(outDir, 'history.json');
   const fallbackFile = path.join(outDir, 'history-last-valid.json');
   const currentFile = path.join(outDir, 'current.json');
+  const fuelsFile = path.join(outDir, 'station-fuels.json');
   const previous = readJsonIfExists(outFile);
   const lastValid = readJsonIfExists(fallbackFile);
   const previousCurrent = readJsonIfExists(currentFile);
+  const previousFuels = readJsonIfExists(fuelsFile);
 
   let failed = false;
 
@@ -260,6 +324,24 @@ async function main() {
       console.error('History fetch failed, restored last valid snapshot to history.json.');
     } else {
       throw new Error('No valid fresh history and no valid fallback snapshot available.');
+    }
+  }
+
+  try {
+    const fuels = await fetchStationFuels();
+    fs.writeFileSync(fuelsFile, JSON.stringify(fuels));
+    console.log(`Written station fuels to ${fuelsFile}`);
+  } catch (e) {
+    if (previousFuels?.stations) {
+      fs.writeFileSync(fuelsFile, JSON.stringify({
+        ...previousFuels,
+        lastSuccessAt: lastSuccessAt(previousFuels),
+        fallbackUsed: true,
+        fallbackReason: e.message || 'cenik fetch failed',
+      }));
+      console.error('Station fuel fetch failed, kept previous station-fuels.json.');
+    } else {
+      console.error(`Station fuel fetch failed and no previous station-fuels.json exists: ${e.message}`);
     }
   }
 
