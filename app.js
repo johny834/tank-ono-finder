@@ -8,52 +8,53 @@
 
 // ── Stations ───────────────────────────────────────────────
 const STATIONS = [
-  {id:1,name:"ČS Plzeň, Domažlická",lat:49.7364283,lng:13.330928},
-  {id:2,name:"ČS Nýřany",lat:49.7143517,lng:13.1829904},
-  {id:3,name:"ČS Plzeň, Studentská",lat:49.7751277,lng:13.3605691},
-  {id:4,name:"ČS Sokolov",lat:50.163862,lng:12.6647554},
-  {id:5,name:"ČS Teplice",lat:50.6508979,lng:13.8331188},
-  {id:6,name:"ČS Cheb",lat:50.0844837,lng:12.4622164},
-  {id:7,name:"ČS Milovice u Hořic",lat:50.324795,lng:15.6377472},
-  {id:8,name:"ČS Chlumec",lat:50.6967927,lng:13.9429392},
-  {id:9,name:"ČS Jihlava",lat:49.3894783,lng:15.5751928},
-  {id:10,name:"ČS Trutnov",lat:50.5467516,lng:15.9094871},
-  {id:11,name:"ČS Jindřichův Hradec",lat:49.1310672,lng:15.0173792},
-  {id:12,name:"ČS Vysoké Mýto",lat:49.9175285,lng:16.1779029},
-  {id:13,name:"ČS Havraň",lat:50.4489057,lng:13.5989066},
-  {id:14,name:"ČS Kolaje u Poděbrad",lat:50.1534648,lng:15.2404369},
-  {id:15,name:"ČS Ústí n. L., Božtěšická",lat:50.6839568,lng:14.0164675},
-  {id:16,name:"ČS Praha, Dolní Měcholupy",lat:50.0498523,lng:14.5693083},
-  {id:17,name:"ČS Kbelnice",lat:49.2935005,lng:13.9816598},
-  {id:18,name:"ČS Havlovice u Domažlic",lat:49.4185099,lng:12.874376},
-  {id:19,name:"ČS Mělník",lat:50.3410159,lng:14.4997254},
-  {id:20,name:"ČS Krupá u Rakovníka",lat:50.1690735,lng:13.7439605},
-  {id:21,name:"ČS Dolní Dvořiště – ONO I",lat:48.651981,lng:14.4536964},
-  {id:22,name:"ČS Dolní Dvořiště – ONO II",lat:48.6459347,lng:14.4538144},
-  {id:23,name:"ČS Církvice u Kutné Hory",lat:49.9487785,lng:15.3291859},
-  {id:24,name:"ČS Sukorady u Mladé Boleslavi",lat:50.4275383,lng:15.048262},
-  {id:25,name:"ČS Podolí u Písku",lat:49.3516897,lng:14.2900171},
-  {id:26,name:"ČS Planá nad Lužnicí",lat:49.3548664,lng:14.7030452},
-  {id:27,name:"ČS Spytihněv",lat:49.1333187,lng:17.4899132},
-  {id:28,name:"ČS Mošnov",lat:49.6854019,lng:18.1346734},
-  {id:29,name:"ČS Kojetice-Tůmovka",lat:50.2253914,lng:14.4988414},
-  {id:30,name:"ČS Cvikov",lat:50.7840859,lng:14.6158941},
-  {id:31,name:"ČS Chomutov – Přečaply",lat:50.423531,lng:13.470749},
-  {id:32,name:"ČS Zádveřice u Zlína",lat:49.2096363,lng:17.8111775},
-  {id:33,name:"ČS Brno-Popovice",lat:49.099558,lng:16.6095907},
-  {id:34,name:"ČS Roudnice nad Labem",lat:50.4255272,lng:14.2393889},
-  {id:35,name:"ČS Vysokov u Náchoda",lat:50.3983448,lng:16.1063828},
-  {id:36,name:"ČS Praha – Štěrboholy",lat:50.0699486,lng:14.5417218},
-  {id:37,name:"ČS Řasnice-Strážný",lat:48.9125794,lng:13.7630004},
-  {id:38,name:"ČS Břest u Kroměříže",lat:49.3477293,lng:17.4464699},
-  {id:39,name:"ČS Vojtanov",lat:50.1627,lng:12.3167131},
-  {id:40,name:"ČS Dobkovice u Děčína",lat:50.7210908,lng:14.1865775},
-  {id:41,name:"ČS Březno u Loun D7",lat:50.3518776,lng:13.725684},
-  {id:42,name:"ČS Brno-Hviezdoslavova",lat:49.183302,lng:16.6714723},
-  {id:43,name:"ČS Studénka – D1 exit 336",lat:49.7095535,lng:18.0413436},
-  {id:44,name:"ČS Ostrov nad Ohří",lat:50.3199113,lng:12.9461271},
-  {id:45,name:"ČS Chlumčany u Přeštic",lat:49.6289004,lng:13.3299895},
-  {id:46,name:"ČS Rumburk",lat:50.9493663,lng:14.5787406},
+  {id:1,name:"ČS Plzeň, Domažlická",lat:49.7364283,lng:13.330928,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:2,name:"ČS Nýřany",lat:49.7143517,lng:13.1829904,fuels:["n95", "n98", "die", "diep", "adb", "lpg"]},
+  {id:3,name:"ČS Plzeň, Studentská",lat:49.7751277,lng:13.3605691,fuels:["n95", "n95p", "n98", "die", "diep", "lpg"]},
+  {id:4,name:"ČS Sokolov",lat:50.163862,lng:12.6647554,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:5,name:"ČS Teplice",lat:50.6508979,lng:13.8331188,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:6,name:"ČS Cheb",lat:50.0844837,lng:12.4622164,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:7,name:"ČS Milovice u Hořic",lat:50.324795,lng:15.6377472,fuels:["n95", "n98", "die", "diep", "lpg"]},
+  {id:8,name:"ČS Chlumec",lat:50.6967927,lng:13.9429392,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:9,name:"ČS Jihlava",lat:49.3894783,lng:15.5751928,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:10,name:"ČS Trutnov",lat:50.5467516,lng:15.9094871,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:11,name:"ČS Jindřichův Hradec",lat:49.1310672,lng:15.0173792,fuels:["n95", "n98", "die", "diep", "adb", "lpg"]},
+  {id:12,name:"ČS Vysoké Mýto",lat:49.9175285,lng:16.1779029,fuels:["n95", "n98", "die", "diep", "adb", "lpg"]},
+  {id:13,name:"ČS Havraň",lat:50.4489057,lng:13.5989066,fuels:["n95", "n98", "die"]},
+  {id:14,name:"ČS Kolaje u Poděbrad",lat:50.1534648,lng:15.2404369,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:15,name:"ČS Ústí n. L., Božtěšická",lat:50.6839568,lng:14.0164675,fuels:["n95", "n98", "die"]},
+  {id:16,name:"ČS Praha, Dolní Měcholupy",lat:50.0498523,lng:14.5693083,fuels:["n95", "n98", "die", "diep", "adb", "lpg"]},
+  {id:17,name:"ČS Kbelnice",lat:49.2935005,lng:13.9816598,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:18,name:"ČS Havlovice u Domažlic",lat:49.4185099,lng:12.874376,fuels:["n95", "n98", "die", "adb"]},
+  {id:19,name:"ČS Mělník",lat:50.3410159,lng:14.4997254,fuels:["n95", "die"]},
+  {id:20,name:"ČS Krupá u Rakovníka",lat:50.1690735,lng:13.7439605,fuels:["n95", "die", "diep", "adb"]},
+  {id:21,name:"ČS Dolní Dvořiště – ONO I",lat:48.651981,lng:14.4536964,fuels:["n95", "n98", "die", "diep"]},
+  {id:22,name:"ČS Dolní Dvořiště – ONO II",lat:48.6459347,lng:14.4538144,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:23,name:"ČS Církvice u Kutné Hory",lat:49.9487785,lng:15.3291859,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:24,name:"ČS Sukorady u Mladé Boleslavi",lat:50.4275383,lng:15.048262,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:25,name:"ČS Podolí u Písku",lat:49.3516897,lng:14.2900171,fuels:["n95", "n98", "die", "diep"]},
+  {id:26,name:"ČS Planá nad Lužnicí",lat:49.3548664,lng:14.7030452,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:27,name:"ČS Spytihněv",lat:49.1333187,lng:17.4899132,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:28,name:"ČS Mošnov",lat:49.6854019,lng:18.1346734,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:29,name:"ČS Kojetice-Tůmovka",lat:50.2253914,lng:14.4988414,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:30,name:"ČS Cvikov",lat:50.7840859,lng:14.6158941,fuels:["n95", "n95p", "n98", "die", "diep", "adb"]},
+  {id:31,name:"ČS Chomutov – Přečaply",lat:50.423531,lng:13.470749,fuels:["n95", "n98", "die", "diep", "adb", "lpg"]},
+  {id:32,name:"ČS Zádveřice u Zlína",lat:49.2096363,lng:17.8111775,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:33,name:"ČS Brno-Popovice",lat:49.099558,lng:16.6095907,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:34,name:"ČS Roudnice nad Labem",lat:50.4255272,lng:14.2393889,fuels:["n95", "n98", "die", "diep"]},
+  {id:35,name:"ČS Vysokov u Náchoda",lat:50.3983448,lng:16.1063828,fuels:["n95", "n95p", "n98", "die", "diep", "adb"]},
+  {id:36,name:"ČS Praha – Štěrboholy",lat:50.0699486,lng:14.5417218,fuels:["n95", "n98", "die", "diep", "adb", "lpg"]},
+  {id:37,name:"ČS Řasnice-Strážný",lat:48.9125794,lng:13.7630004,fuels:["n95", "n98", "die", "diep", "adb", "lpg"]},
+  {id:38,name:"ČS Břest u Kroměříže",lat:49.3477293,lng:17.4464699,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:39,name:"ČS Vojtanov",lat:50.1627,lng:12.3167131,fuels:["n95", "n95p", "n98", "die", "diep", "adb"]},
+  {id:40,name:"ČS Dobkovice u Děčína",lat:50.7210908,lng:14.1865775,fuels:["n95", "n98", "die", "diep", "adb", "lpg"]},
+  {id:41,name:"ČS Březno u Loun D7",lat:50.3518776,lng:13.725684,fuels:["n95", "die", "adb"]},
+  {id:42,name:"ČS Brno-Hviezdoslavova",lat:49.183302,lng:16.6714723,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:43,name:"ČS Studénka – D1 exit 336",lat:49.7095535,lng:18.0413436,fuels:["n95", "n98", "die", "adb", "lpg"]},
+  {id:44,name:"ČS Ostrov nad Ohří",lat:50.3199113,lng:12.9461271,fuels:["n95", "n98", "die", "diep", "adb"]},
+  {id:45,name:"ČS Chlumčany u Přeštic",lat:49.6289004,lng:13.3299895,fuels:["n95", "n98", "die", "diep", "adb", "lpg"]},
+  {id:46,name:"ČS Rumburk",lat:50.9493663,lng:14.5787406,fuels:["n95", "n98", "die", "adb"]},
+  {id:47,name:"ČS Lety – D4 exit 63",lat:49.5233819,lng:14.0721936,fuels:["n95", "n98", "die", "diep", "adb"]},
 ].map(s => ({ ...s, label: s.name.replace(/^ČS\s+/, ''), key: norm(s.name) }));
 
 // ── Fuels ──────────────────────────────────────────────────
@@ -68,7 +69,20 @@ const FUELS = [
   { k: 'adblue',           s: 'adb',  label: 'AdBlue',      c: '--f-adb'  },
 ];
 const FUEL = Object.fromEntries(FUELS.map(f => [f.k, f]));
+const FUEL_BY_SHORT = Object.fromEntries(FUELS.map(f => [f.s, f]));
 const RANGE_LABEL = { 7: 'za 7 dní', 30: 'za měsíc', 90: 'za 3 měsíce', 180: 'za půl roku' };
+function stationFuels(s) { return Array.isArray(s?.fuels) ? s.fuels : null; }
+function offersFuel(s, fuelKey) {
+  const fuels = stationFuels(s);
+  const short = FUEL[fuelKey]?.s;
+  return !!(fuels && short && fuels.includes(short));
+}
+function fuelSummary(s) {
+  const fuels = stationFuels(s);
+  if (!fuels) return 'Nabídku paliv se nepodařilo ověřit';
+  if (!fuels.length) return 'Oficiální ceník u této stanice neuvádí sledovaná paliva';
+  return fuels.map(k => FUEL_BY_SHORT[k]?.label || k).join(' · ');
+}
 
 // ── Map styles (OpenFreeMap: free, open, no key) ───────────
 const MAP_STYLES = {
@@ -250,6 +264,7 @@ function selectStation(id, { fly = true } = {}) {
   updatePinClasses();
   renderStationCard();
   renderStationList();
+  renderHero();
   if (!isDesktop()) setExpanded(false);
   const s = stationById(id);
   if (fly && state.map) {
@@ -263,6 +278,7 @@ function clearSelection() {
   updatePinClasses();
   renderStationCard();
   renderStationList();
+  renderHero();
 }
 
 function navigateTo(id) {
@@ -306,6 +322,8 @@ function onGeoOk(pos, userAction) {
   updatePinClasses();
   renderStationCard();
   renderStationList();
+  renderHero();
+  renderFuelList();
 
   // Frame user + nearest station
   if (state.map && best && (userAction || !state.selectedId)) {
@@ -429,6 +447,7 @@ function renderStationCard() {
       <button class="st-main" type="button" id="st-focus" style="text-align:left">
         <div class="st-name">${esc(s.label)}</div>
         <div class="st-sub">${sub}</div>
+        <div class="st-fuels">${esc(fuelSummary(s))}</div>
       </button>
       <button class="btn-nav" type="button" id="st-nav">${ICON.nav}Trasa</button>
       ${isSel ? '<button class="btn-x" type="button" id="st-close" aria-label="Zavřít">×</button>' : ''}
@@ -440,6 +459,7 @@ function renderStationCard() {
 
 function renderHero() {
   const el = $('hero-prices');
+  if (!state.current && !state.loadError) return;
   if (state.loadError) {
     el.innerHTML = '<div class="price-error">Ceny se nepodařilo načíst. Zkuste to prosím později.</div>';
     $('validity').textContent = '';
@@ -451,11 +471,13 @@ function renderHero() {
     const delta = ch && ch.diff !== 0
       ? `<span class="delta ${trendCls(ch.diff)}">${arrow(ch.diff)} ${fmtDelta(ch.diff).replace(/^[+−]/, '')}</span>`
       : '<span class="delta flat">beze změny</span>';
-    return `<button class="hero-card ${f.k === state.fuel && !state.compare ? 'active' : ''}" data-fuel="${f.k}" style="--fc:var(${f.c})" type="button"
-        aria-label="${f.label} ${fmtPrice(p)} Kč, zobrazit graf">
+    const selected = state.selectedId && stationById(state.selectedId);
+    const missing = selected && !offersFuel(selected, f.k);
+    return `<button class="hero-card ${f.k === state.fuel && !state.compare ? 'active' : ''} ${missing ? 'unavailable' : ''}" data-fuel="${f.k}" style="--fc:var(${f.c})" type="button"
+        aria-label="${f.label} ${fmtPrice(p)} Kč${missing ? ', na vybrané stanici není v nabídce' : ''}, zobrazit graf">
       <div class="hero-label"><span class="dot"></span>${f.label}</div>
       <div class="hero-price">${fmtPrice(p)}<small>Kč</small></div>
-      ${delta}
+      ${missing ? '<span class="delta flat">na stanici není</span>' : delta}
     </button>`;
   }).join('');
 
@@ -625,12 +647,16 @@ function sparkline(key, color) {
 function renderFuelList() {
   const el = $('fuel-list');
   if (!state.current) { el.innerHTML = '<div class="empty">Data nejsou k dispozici</div>'; return; }
+  const selected = state.selectedId && stationById(state.selectedId);
   el.innerHTML = FUELS.filter(f => state.current.prices[f.k] != null).map(f => {
     const ch = lastChange(f.k);
-    const deltaTxt = ch && ch.diff !== 0
+    const missing = selected && !offersFuel(selected, f.k);
+    const deltaTxt = missing
+      ? 'na vybrané stanici není'
+      : ch && ch.diff !== 0
       ? `${arrow(ch.diff)} ${fmtDelta(ch.diff)}${ch.since ? ` · ${fmtDay(ch.since)}` : ''}`
       : 'beze změny';
-    return `<button class="fuel-row ${f.k === state.fuel && !state.compare ? 'active' : ''}" data-fuel="${f.k}" style="--fc:var(${f.c})" type="button">
+    return `<button class="fuel-row ${f.k === state.fuel && !state.compare ? 'active' : ''} ${missing ? 'unavailable' : ''}" data-fuel="${f.k}" style="--fc:var(${f.c})" type="button">
       <span class="fr-name"><span class="dot"></span><span>${f.label}</span></span>
       ${sparkline(f.k, css(f.c))}
       <span class="fr-right">
@@ -641,8 +667,8 @@ function renderFuelList() {
   }).join('');
 
   const upd = state.dataUpdated;
-  $('data-note').innerHTML = `Ceny jsou stejné na všech stanicích Tank ONO. Změna ceny se porovnává s předchozí cenou. ` +
-    `Zdroj: <a href="https://tank-ono.cz" target="_blank" rel="noopener">tank-ono.cz</a>` +
+  $('data-note').innerHTML = `Cena za litr je u nabízeného paliva podle oficiálního ceníku stejná. Nabídka paliv se ale stanici od stanice liší. Změna ceny se porovnává s předchozí cenou. ` +
+    `Zdroj: <a href="https://www.tank-ono.cz/cz/index.php?page=cenik" target="_blank" rel="noopener">oficiální ceník</a>` +
     (upd ? ` · aktualizováno ${upd.toLocaleDateString('cs-CZ')} ${upd.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}` : '');
 }
 
@@ -675,7 +701,7 @@ function renderStationList() {
       <span class="srow-ico">${ICON.pump}</span>
       <span class="srow-main">
         <div class="srow-name">${esc(s.label)}</div>
-        <div class="srow-sub">${near ? '<b>Nejbližší</b> · ' : ''}Tank ONO</div>
+        <div class="srow-sub">${near ? '<b>Nejbližší</b> · ' : ''}${esc(fuelSummary(s))}</div>
       </span>
       ${d != null ? `<span class="srow-dist">${fmtDist(d)}</span>` : ''}
       <span class="srow-chev">${ICON.chev}</span>

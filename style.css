@@ -239,6 +239,8 @@ input { font: inherit; color: inherit; }
 .st-main { flex: 1; min-width: 0; }
 .st-name { font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-sub { font-size: 12.5px; color: var(--text-2); margin-top: 2px; display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; }
+.st-fuels { font-size: 11.5px; color: var(--text-3); margin-top: 3px; line-height: 1.35; }
+.hero-card.unavailable { opacity: .72; }
 .st-sub .tag { font-weight: 700; color: var(--down); }
 .btn-nav {
   flex: none; height: 40px; padding: 0 14px; border-radius: 12px;
@@ -343,6 +345,7 @@ input { font: inherit; color: inherit; }
 }
 .fuel-row:first-child { border-top: 0; }
 .fuel-row:active, .fuel-row.active { background: color-mix(in srgb, var(--fc) 9%, transparent); }
+.fuel-row.unavailable { opacity: .72; }
 .fr-name { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14.5px; min-width: 0; }
 .fr-name span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fr-spark { width: 64px; height: 26px; display: block; }
@@ -377,7 +380,7 @@ input { font: inherit; color: inherit; }
 .srow.nearest .srow-ico { background: var(--down-soft); color: var(--down); }
 .srow-main { flex: 1; min-width: 0; }
 .srow-name { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.srow-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+.srow-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; line-height: 1.35; }
 .srow-sub b { color: var(--down); font-weight: 700; }
 .srow-dist { flex: none; font-size: 13px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .srow-chev { flex: none; color: var(--text-3); }
